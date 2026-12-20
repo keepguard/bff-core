@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/keepguard/bff-core
-  tag: "d30e461"
+  tag: "a5b9f7f"
   pullPolicy: IfNotPresent
 
 service:
