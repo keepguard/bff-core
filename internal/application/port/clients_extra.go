@@ -91,3 +91,9 @@ type BillingClient interface {
 type ServiceTokenClient interface {
 	GetToken(ctx context.Context, companyID string) (string, error)
 }
+
+// BillingItemsReader é a leitura dos itens de complemento da assinatura (complementos-spec §9.4): fica fora de
+// BillingClient para não mudar quem já implementa a porta. Quem não implementa responde indisponível.
+type BillingItemsReader interface {
+	ListSubscriptionItems(ctx context.Context, scope BillingScope, id string) (json.RawMessage, error)
+}

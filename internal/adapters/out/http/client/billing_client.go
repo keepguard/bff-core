@@ -268,3 +268,9 @@ func (c *billingClient) Forward(ctx context.Context, scope domainclient.BillingS
 	}
 	return domainclient.BillingResponse{Status: resp.StatusCode(), Body: cloneBody(resp.Body())}, nil
 }
+
+// ListSubscriptionItems lê GET /api/v1/billing/subscriptions/:id/items (complementos §9.4, só leitura) com o JWT de
+// quem chama: o billing devolve só os itens do próprio pagador, ou de qualquer um da company para billing:admin.
+func (c *billingClient) ListSubscriptionItems(ctx context.Context, scope domainclient.BillingScope, id string) (json.RawMessage, error) {
+	return c.get(ctx, scope, "/api/v1/billing/subscriptions/"+url.PathEscape(id)+"/items", nil)
+}

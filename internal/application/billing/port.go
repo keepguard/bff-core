@@ -228,3 +228,16 @@ func (s *service) Forward(ctx context.Context, scope port.BillingScope, call por
 	}
 	return s.client.Forward(ctx, scope, call)
 }
+
+// ListSubscriptionItems é a leitura dos itens de complemento (complementos §9.4). Fora de BillingPort de propósito:
+// o handler a acha por asserção, e quem já implementa a porta não muda.
+func (s *service) ListSubscriptionItems(ctx context.Context, sc port.BillingScope, id string) (json.RawMessage, error) {
+	if err := s.require(); err != nil {
+		return nil, err
+	}
+	reader, ok := s.client.(port.BillingItemsReader)
+	if !ok {
+		return nil, scope.Unavailable("Billing indisponível")
+	}
+	return reader.ListSubscriptionItems(ctx, sc, id)
+}

@@ -7,6 +7,7 @@ import (
 
 	"github.com/keepguard/bff-core/internal/adapters/out/http/decorator/observe"
 	"github.com/keepguard/bff-core/internal/application/port"
+	"github.com/keepguard/bff-core/internal/application/scope"
 	"github.com/keepguard/bff-core/internal/infrastructure/metrics"
 	"go.uber.org/zap"
 )
@@ -193,3 +194,16 @@ func (d *decorated) Forward(ctx context.Context, scope port.BillingScope, call p
 		return d.inner.Forward(ctx, scope, call)
 	})
 }
+
+// ListSubscriptionItems (complementos §9.4): leitura com nova tentativa, como as outras leituras.
+func (d *decorated) ListSubscriptionItems(ctx context.Context, scope port.BillingScope, id string) (json.RawMessage, error) {
+	reader, ok := d.inner.(port.BillingItemsReader)
+	if !ok {
+		return nil, errItemsUnavailable
+	}
+	return observe.Call(d.cfg, "ListSubscriptionItems", "GET", "/billing/subscriptions/{id}/items", scope.CorrelationID, func() (json.RawMessage, error) {
+		return reader.ListSubscriptionItems(ctx, scope, id)
+	})
+}
+
+var errItemsUnavailable = scope.Unavailable("Billing indisponível")

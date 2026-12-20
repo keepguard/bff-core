@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/google/uuid"
 	middlewarePkg "github.com/keepguard/bff-core/internal/adapters/in/http/middleware"
 	"github.com/keepguard/bff-core/internal/application/billing"
 	appdto "github.com/keepguard/bff-core/internal/application/dto"
@@ -1116,3 +1117,29 @@ func isAlphaUpper(v string) bool {
 	}
 	return v != ""
 }
+
+// ListBillingSubscriptionItemsHandler é GET /core/billing/subscriptions/:id/items (complementos §9.4): só leitura,
+// a própria pessoa ou o backoffice com billing:admin (o billing confere pelo JWT).
+func (h *BillingHandlers) ListBillingSubscriptionItemsHandler(c echo.Context) error {
+	reader, ok := h.billing.(port.BillingItemsReader)
+	if !ok {
+		return h.proxy(c, http.StatusOK, func(echo.Context, port.BillingScope) (json.RawMessage, error) {
+			return nil, errBillingItemsUnavailable
+		})
+	}
+	// O id vai para o caminho da chamada ao billing: só UUID passa (nada de "../" ou "?"), o resto é 404.
+	parsed, err := uuid.Parse(strings.TrimSpace(c.Param("id")))
+	if err != nil {
+		return c.JSON(http.StatusNotFound, pkg.ErrorResponse{
+			Error:         "NOT_FOUND",
+			Message:       "Assinatura não encontrada",
+			CorrelationID: middlewarePkg.GetCorrelationID(c),
+		})
+	}
+	id := parsed.String()
+	return h.proxy(c, http.StatusOK, func(ctx echo.Context, sc port.BillingScope) (json.RawMessage, error) {
+		return reader.ListSubscriptionItems(ctx.Request().Context(), sc, id)
+	})
+}
+
+var errBillingItemsUnavailable = pkg.NewAppError("SERVICE_UNAVAILABLE", "Billing indisponível", http.StatusServiceUnavailable)

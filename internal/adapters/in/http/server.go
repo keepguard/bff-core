@@ -300,6 +300,8 @@ func (s *serverImpl) SetupRoutes(handlers Handler) {
 	userGroup.POST("/core/billing/subscriptions/:id/cancel", handlers.CancelBillingSubscriptionHandler, billingRead...)
 	userGroup.POST("/core/billing/subscriptions/:id/reactivate", handlers.ReactivateBillingSubscriptionHandler, billingRead...)
 	userGroup.GET("/core/billing/subscriptions/:id/change-preview", handlers.PreviewBillingPlanChangeHandler, billingRead...)
+	// Complementos (§9.4): itens da assinatura, só leitura.
+	userGroup.GET("/core/billing/subscriptions/:id/items", handlers.ListBillingSubscriptionItemsHandler, billingRead...)
 	userGroup.POST("/core/billing/subscriptions/:id/change-plan", handlers.ChangeBillingPlanHandler, billingRead...)
 	userGroup.DELETE("/core/billing/subscriptions/:id/scheduled-change", handlers.ClearBillingScheduledChangeHandler, billingRead...)
 	userGroup.GET("/core/billing/invoices", handlers.ListBillingInvoicesHandler, billingRead...)

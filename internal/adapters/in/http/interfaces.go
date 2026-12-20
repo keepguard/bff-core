@@ -97,6 +97,7 @@ type Handler interface {
 	CancelBillingSubscriptionHandler(c echo.Context) error
 	ReactivateBillingSubscriptionHandler(c echo.Context) error
 	PreviewBillingPlanChangeHandler(c echo.Context) error
+	ListBillingSubscriptionItemsHandler(c echo.Context) error
 	ChangeBillingPlanHandler(c echo.Context) error
 	ClearBillingScheduledChangeHandler(c echo.Context) error
 	ListBillingInvoicesHandler(c echo.Context) error
